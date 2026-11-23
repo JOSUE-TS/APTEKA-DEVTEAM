@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Productos - APTEKA PERÚ</title>
+    <link rel="stylesheet" th:href="@{/estilos/apteka.css}">
+</head>
+<body>
+<main class="contenedor">
+    <header class="encabezado">
+        <p class="marca">APTEKA · Gestión de farmacia</p>
+        <h1>Catálogo de productos</h1>
+        <p>Registra los productos que forman parte del catálogo de la farmacia.</p>
+    </header>
+
+    <div class="aviso error" role="alert" th:if="${error}" th:text="${error}"></div>
+    <div class="aviso exito" role="status" th:if="${mensaje}" th:text="${mensaje}"></div>
+
+    <section class="panel" aria-labelledby="titulo-registro">
+        <h2 id="titulo-registro">Registrar producto</h2>
+        <form method="post" th:action="@{/productos/guardar}" th:object="${producto}" class="formulario">
+            <label>Código<input th:field="*{codigo}" maxlength="30" required></label>
+            <label>Nombre<input th:field="*{nombre}" maxlength="120" required></label>
+            <label>Marca<input th:field="*{marca}" maxlength="80"></label>
+            <label>Presentación<input th:field="*{presentacion}" maxlength="80"
+                                      placeholder="Ej.: caja x 10 tabletas"></label>
+            <label>Precio (S/)<input th:field="*{precio}" type="number" min="0" step="0.01" required></label>
+            <label>Stock mínimo<input th:field="*{stockMinimo}" type="number" min="0" required></label>
+            <label class="ancho-completo">Descripción<textarea th:field="*{descripcion}" rows="2"
+                                                               maxlength="500"></textarea></label>
+            <button type="submit">Guardar producto</button>
+        </form>
+    </section>
+
+    <section class="panel" aria-labelledby="titulo-lista">
+        <h2 id="titulo-lista">Productos activos</h2>
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Presentación</th>
+                    <th>Precio</th>
+                    <th>Stock mín.</th>
+                    <th>Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="elemento : ${productos}">
+                    <td th:text="${elemento.codigo}"></td>
+                    <td><strong th:text="${elemento.nombre}"></strong><br><span class="secundario"th:text="${elemento.marca}"></span></td>
+                    <td th:text="${elemento.presentacion}"></td>
+                    <td th:text="${'S/ ' + elemento.precio}"></td>
+                    <td th:text="${elemento.stockMinimo}"></td>
+                    <td>
+                        <form method="post" th:action="@{/productos/desactivar/{id}(id=${elemento.id})}">
+                            <button class="secundario-boton" type="submit">Desactivar</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(productos)}">
+                    <td colspan="6" class="vacio">Todavía no hay productos registrados.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <footer>APTEKA · Módulo inicial de catálogo</footer>
+</main>
+</body>
+</html>
