@@ -1,7 +1,6 @@
 # APTEKA PERÚ
 
-Este repositorio inicia la implementación del sistema de farmacia APTEKA.
-El primer módulo es el catálogo de productos: permite registrar productos, consultarlos y desactivarlos sin borrar su historial.
+Aplicación web para apoyar la operación de APTEKA PERÚ S.A.C. Incluye catálogo y usuarios; directorios de clientes y proveedores; inventario por lotes y entradas; pedidos, preparación y despacho; devoluciones e incidencias; reportes y alertas.
 
 ## Tecnologías
 
@@ -24,15 +23,15 @@ src/main/java/pe/apteka/
 └── servicio/     # Validaciones y coordinación del módulo
 src/main/resources/
 ├── static/estilos/       # Estilos de la interfaz
-├── templates/            # Vista Thymeleaf
+├── templates/            # Vistas Thymeleaf
 ├── application.properties # Configuración de conexión
-└── db/schema.sql         # Tabla inicial del prototipo
+└── db/schema.sql         # Esquema de tablas del sistema
 ```
 
 ## Preparar PostgreSQL
 
-1. Crear una base de datos vacía llamada `apteka`.
-2. Abrir el Query Tool de esa base en pgAdmin y ejecutar `src/main/resources/db/schema.sql`.
+1. Crear una base de datos llamada `apteka`.
+2. Abrir el Query Tool de esa base en pgAdmin y ejecutar el archivo `src/main/resources/db/schema.sql`. El script crea las tablas que usa la aplicación; puede volver a ejecutarse para incorporar las tablas nuevas del avance.
 
 ## Iniciar la aplicación
 
@@ -42,6 +41,9 @@ Configura la URL, el usuario y la clave de PostgreSQL en PowerShell antes de ini
 $env:APTEKA_DB_URL = "jdbc:postgresql://localhost:5432/apteka"
 $env:APTEKA_DB_USUARIO = "postgres"
 $env:APTEKA_DB_CLAVE = "tu_clave_local"
+$env:APTEKA_ADMIN_USUARIO = "admin"
+$env:APTEKA_ADMIN_NOMBRE = "Administrador APTEKA"
+$env:APTEKA_ADMIN_CLAVE = "una_clave_local_de_12_o_mas_caracteres"
 ```
 
 Después inicia con:
@@ -50,5 +52,6 @@ Después inicia con:
 mvn spring-boot:run
 ```
 
-La primera vez Maven descargará las dependencias. Cuando la consola indique que la aplicación arrancó, abre `http://localhost:8080/productos`.
+La primera vez Maven descargará las dependencias. Cuando la consola indique que la aplicación arrancó, abre `http://localhost:8080`. El administrador inicial solo se crea si configuras las tres variables `APTEKA_ADMIN_*`; después puedes registrar los demás usuarios y roles desde el módulo de usuarios.
+Los módulos están disponibles según el rol asignado: almacén gestiona productos e inventario, ventas gestiona clientes y pedidos, y gerencia consulta los reportes. El despacho de pedidos descuenta existencias de los lotes vigentes priorizando el vencimiento más próximo.
 Para detenerla, presiona `Ctrl+C` en esa consola.

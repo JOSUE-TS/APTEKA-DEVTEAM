@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usuarios y roles · APTEKA</title>
+    <link rel="stylesheet" href="/estilos/apteka.css" th:href="@{/estilos/apteka.css}">
+</head>
+<body class="fondo-aplicacion">
+<div class="aplicacion">
+    <aside th:replace="~{fragments/navegacion :: menuLateral('usuarios')}"></aside>
+    <div class="area-trabajo">
+        <header th:replace="~{fragments/navegacion :: cabecera('Administración', 'Usuarios y roles', 'Administra el acceso del equipo al sistema')}"></header>
+        <main class="contenido-pagina">
+            <div class="aviso aviso-error" role="alert" th:if="${error}" th:text="${error}"></div>
+            <div class="aviso aviso-exito" role="status" th:if="${mensaje}" th:text="${mensaje}"></div>
+
+            <section class="panel-operativo panel-registro">
+                <div class="encabezado-seccion">
+                    <div><h2>Crear cuenta</h2><p>Asigna un usuario y el rol que corresponde a sus tareas.</p></div>
+                </div>
+                <form method="post" th:action="@{/usuarios/registrar}" th:object="${usuarioFormulario}" class="formulario formulario-usuario">
+                    <label>Nombre de usuario<input th:field="*{nombreUsuario}" autocomplete="off" maxlength="50" placeholder="Ej. jlopez" required></label>
+                    <label>Nombre completo<input th:field="*{nombreCompleto}" maxlength="120" placeholder="Nombre y apellidos" required></label>
+                    <label>Rol<select th:field="*{rol}" required><option value="">Selecciona un rol</option><option th:each="rol : ${roles}" th:value="${rol}" th:text="${rol.nombreVisible}"></option></select></label>
+                    <label>Contraseña inicial<input th:field="*{clave}" type="password" autocomplete="new-password" minlength="12" maxlength="64" placeholder="Mínimo 12 caracteres" required></label>
+                    <p class="nota-formulario">La contraseña se almacena cifrada con BCrypt y no se muestra en el listado.</p>
+                    <div class="acciones-formulario"><button class="boton-principal" type="submit">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Crear usuario
+                    </button></div>
+                </form>
+            </section>
+
+            <section class="panel-operativo panel-tabla">
+                <div class="encabezado-seccion encabezado-tabla">
+                    <div><h2>Cuentas registradas</h2><p>Las cuentas inactivas ya no pueden iniciar sesión.</p></div>
+                    <span class="contador-registros" th:text="${#lists.size(usuarios)} + ' cuentas'">0 cuentas</span>
+                </div>
+                <div class="tabla-contenedor">
+                    <table>
+                        <thead><tr><th>Usuario</th><th>Nombre completo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead>
+                        <tbody>
+                        <tr th:each="cuenta : ${usuarios}">
+                            <td><strong th:text="${cuenta.nombreUsuario}"></strong></td>
+                            <td th:text="${cuenta.nombreCompleto}"></td>
+                            <td th:text="${cuenta.rol.nombreVisible}"></td>
+                            <td><span class="estado-modulo" th:classappend="${cuenta.activo ? ' estado-disponible' : ' estado-inactivo'}" th:text="${cuenta.activo ? 'Activo' : 'Inactivo'}"></span></td>
+                            <td><form th:if="${cuenta.activo}" method="post" th:action="@{/usuarios/{id}/desactivar(id=${cuenta.id})}">
+                                <button class="boton-texto peligro" type="submit" th:attr="aria-label=${'Desactivar cuenta ' + cuenta.nombreUsuario}">Desactivar</button>
+                            </form><span th:unless="${cuenta.activo}" class="texto-inactivo">Sin acceso</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="5" class="estado-vacio"><strong>No hay cuentas registradas</strong><span>Crea la primera cuenta del equipo con el formulario superior.</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <footer class="pie-pagina">APTEKA PERÚ S.A.C. <span>·</span> Administración de usuarios</footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

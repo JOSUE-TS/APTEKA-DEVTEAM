@@ -3,71 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Productos - APTEKA PERÚ</title>
-    <link rel="stylesheet" th:href="@{/estilos/apteka.css}">
+    <title>Catálogo de productos · APTEKA</title>
+    <link rel="stylesheet" href="/estilos/apteka.css" th:href="@{/estilos/apteka.css}">
 </head>
-<body>
-<main class="contenedor">
-    <header class="encabezado">
-        <p class="marca">APTEKA · Gestión de farmacia</p>
-        <h1>Catálogo de productos</h1>
-        <p>Registra los productos que forman parte del catálogo de la farmacia.</p>
-    </header>
+<body class="fondo-aplicacion">
+<div class="aplicacion">
+    <aside th:replace="~{fragments/navegacion :: menuLateral('productos')}"></aside>
+    <div class="area-trabajo">
+        <header th:replace="~{fragments/navegacion :: cabecera('Catálogo', 'Catálogo de productos', 'Administra los productos registrados en APTEKA')}"></header>
+        <main class="contenido-pagina">
+            <div class="aviso aviso-error" role="alert" th:if="${error}" th:text="${error}"></div>
+            <div class="aviso aviso-exito" role="status" th:if="${mensaje}" th:text="${mensaje}"></div>
 
-    <div class="aviso error" role="alert" th:if="${error}" th:text="${error}"></div>
-    <div class="aviso exito" role="status" th:if="${mensaje}" th:text="${mensaje}"></div>
+            <section class="panel-operativo panel-registro" aria-labelledby="titulo-registro">
+                <div class="encabezado-seccion">
+                    <div><h2 id="titulo-registro" th:text="${producto.id == null ? 'Registrar producto' : 'Editar producto'}">Registrar producto</h2><p>Completa los datos principales del catálogo.</p></div>
+                </div>
+                <form method="post" enctype="multipart/form-data" th:action="${producto.id == null} ? @{/productos/guardar} : @{/productos/{id}/editar(id=${producto.id})}" th:object="${producto}" class="formulario formulario-producto">
+                    <label>Código<input th:field="*{codigo}" maxlength="30" autocomplete="off" placeholder="Ej. MED-001" required></label>
+                    <label>Nombre del producto<input th:field="*{nombre}" maxlength="120" placeholder="Nombre comercial" required></label>
+                    <label>Categoría<select th:field="*{categoria}"><option th:each="categoria : ${categorias}" th:value="${categoria}" th:text="${categoria}"></option></select></label>
+                    <label>Fotografía (JPG o PNG, hasta 4 MB)<input type="file" name="foto" accept="image/jpeg,image/png"></label>
+                    <label>Marca<input th:field="*{marca}" maxlength="80" placeholder="Marca"></label>
+                    <label>Presentación<input th:field="*{presentacion}" maxlength="80" placeholder="Ej. caja x 10 tabletas"></label>
+                    <label>Precio de venta (S/)<input th:field="*{precio}" type="number" min="0" max="99999999.99" step="0.01" placeholder="0.00" required></label>
+                    <label>Stock mínimo<input th:field="*{stockMinimo}" type="number" min="0" step="1" placeholder="0" required></label>
+                    <label class="ancho-completo">Descripción<textarea th:field="*{descripcion}" rows="2" maxlength="500" placeholder="Información adicional del producto"></textarea></label>
+                    <div class="acciones-formulario"><button class="boton-principal" type="submit">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        <span th:text="${producto.id == null ? 'Guardar producto' : 'Guardar cambios'}"></span>
+                    </button><a th:if="${producto.id != null}" class="boton-secundario" th:href="@{/productos}">Cancelar edición</a></div>
+                </form>
+            </section>
 
-    <section class="panel" aria-labelledby="titulo-registro">
-        <h2 id="titulo-registro">Registrar producto</h2>
-        <form method="post" th:action="@{/productos/guardar}" th:object="${producto}" class="formulario">
-            <label>Código<input th:field="*{codigo}" maxlength="30" required></label>
-            <label>Nombre<input th:field="*{nombre}" maxlength="120" required></label>
-            <label>Marca<input th:field="*{marca}" maxlength="80"></label>
-            <label>Presentación<input th:field="*{presentacion}" maxlength="80"
-                                      placeholder="Ej.: caja x 10 tabletas"></label>
-            <label>Precio (S/)<input th:field="*{precio}" type="number" min="0" step="0.01" required></label>
-            <label>Stock mínimo<input th:field="*{stockMinimo}" type="number" min="0" required></label>
-            <label class="ancho-completo">Descripción<textarea th:field="*{descripcion}" rows="2"
-                                                               maxlength="500"></textarea></label>
-            <button type="submit">Guardar producto</button>
-        </form>
-    </section>
-
-    <section class="panel" aria-labelledby="titulo-lista">
-        <h2 id="titulo-lista">Productos activos</h2>
-        <div class="tabla-contenedor">
-            <table>
-                <thead>
-                <tr>
-                    <th>Código</th>
-                    <th>Producto</th>
-                    <th>Presentación</th>
-                    <th>Precio</th>
-                    <th>Stock mín.</th>
-                    <th>Acción</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="elemento : ${productos}">
-                    <td th:text="${elemento.codigo}"></td>
-                    <td><strong th:text="${elemento.nombre}"></strong><br><span class="secundario"th:text="${elemento.marca}"></span></td>
-                    <td th:text="${elemento.presentacion}"></td>
-                    <td th:text="${'S/ ' + elemento.precio}"></td>
-                    <td th:text="${elemento.stockMinimo}"></td>
-                    <td>
-                        <form method="post" th:action="@{/productos/desactivar/{id}(id=${elemento.id})}">
-                            <button class="secundario-boton" type="submit">Desactivar</button>
-                        </form>
-                    </td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(productos)}">
-                    <td colspan="6" class="vacio">Todavía no hay productos registrados.</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-    <footer>APTEKA · Módulo inicial de catálogo</footer>
-</main>
+            <section class="panel-operativo panel-tabla" aria-labelledby="titulo-lista">
+                <div class="encabezado-seccion encabezado-tabla">
+                    <div><h2 id="titulo-lista">Productos activos</h2><p>Listado de productos disponibles en el catálogo.</p></div>
+                    <span class="contador-registros" th:text="${#lists.size(productos)} + ' registros'">0 registros</span>
+                </div>
+                <div class="tabla-contenedor">
+                    <table>
+                        <thead><tr><th>Foto</th><th>Código</th><th>Producto</th><th>Categoría</th><th>Presentación</th><th>Precio</th><th>Stock mín.</th><th>Acción</th></tr></thead>
+                        <tbody>
+                        <tr th:each="elemento : ${productos}">
+                            <td><img th:if="${elemento.tipoImagen != null}" th:src="@{/productos/{id}/imagen(id=${elemento.id})}" alt="" width="70" height="64" loading="lazy" style="object-fit:contain"><span th:unless="${elemento.tipoImagen != null}">Sin foto</span></td>
+                            <td><span class="codigo-producto" th:text="${elemento.codigo}"></span></td>
+                            <td><strong class="nombre-producto" th:text="${elemento.nombre}"></strong><span class="marca-producto" th:if="${elemento.marca != null}" th:text="${elemento.marca}"></span></td>
+                            <td th:text="${elemento.categoria}"></td>
+                            <td th:text="${elemento.presentacion != null ? elemento.presentacion : '—'}"></td>
+                            <td class="dato-numerico" ><span th:if="${elemento.precio != null}" th:text="${'S/ ' + elemento.precio}"></span>
+                                <form th:if="${elemento.precio == null}" method="post" th:action="@{/productos/{id}/precio(id=${elemento.id})}">
+                                    <input aria-label="Precio de venta en soles" name="precio" type="number" min="0" max="99999999.99" step="0.01" required placeholder="Sin precio">
+                                    <button type="submit" class="boton-texto">Guardar precio</button>
+                                </form></td>
+                            <td class="dato-numerico" th:text="${elemento.stockMinimo}"></td>
+                            <td><a class="boton-secundario" th:href="@{/productos/{id}/editar(id=${elemento.id})}" th:attr="aria-label=${'Editar ' + elemento.nombre}">Editar</a><form method="post" th:action="@{/productos/desactivar/{id}(id=${elemento.id})}">
+                                <button class="boton-texto peligro" type="submit" th:attr="aria-label=${'Desactivar ' + elemento.nombre}">Desactivar</button>
+                            </form></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(productos)}"><td colspan="8" class="estado-vacio">
+                            <strong>El catálogo está vacío</strong><span>Registra el primer producto usando el formulario de esta página.</span>
+                        </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <footer class="pie-pagina">APTEKA PERÚ S.A.C. <span>·</span> Catálogo de productos</footer>
+        </main>
+    </div>
+</div>
 </body>
 </html>

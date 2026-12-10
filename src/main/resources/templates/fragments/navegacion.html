@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<aside th:fragment="menuLateral(seccion)" class="barra-lateral" id="barra-lateral">
+    <a class="identidad-apteka" th:href="@{/inicio}" aria-label="APTEKA, ir al inicio">
+        <img class="logo-lateral" src="/imagenes/logo.png" th:src="@{/imagenes/logo.png}" width="420" height="200" alt="APTEKA Perú">
+        <span class="subtitulo-logo">Sistema de gestión de farmacia</span>
+    </a>
+
+    <button class="boton-menu" id="boton-menu" type="button" aria-expanded="false"
+            aria-controls="contenido-lateral" aria-label="Abrir menú de navegación">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Menú</span>
+    </button>
+
+    <div class="contenido-lateral" id="contenido-lateral">
+      <nav class="navegacion-principal" aria-label="Navegación principal">
+        <p class="titulo-navegacion">PRINCIPAL</p>
+        <a class="opcion-menu" th:attr="aria-current=${seccion == 'inicio' ? 'page' : null}"
+           th:classappend="${seccion == 'inicio'} ? ' seleccionado' : ''" th:href="@{/inicio}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>
+            <span>Panel principal</span>
+        </a>
+
+        <p class="titulo-navegacion">GESTIÓN</p>
+        <a class="opcion-menu" th:attr="aria-current=${seccion == 'productos' ? 'page' : null}"
+           th:classappend="${seccion == 'productos'} ? ' seleccionado' : ''"
+           th:href="@{/productos}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v14H4zM8 7V4h8v3M8 12h8M8 16h5"/></svg>
+            <span>Catálogo</span>
+        </a>
+        <a class="opcion-menu" th:attr="aria-current=${seccion == 'usuarios' ? 'page' : null}"
+           th:classappend="${seccion == 'usuarios'} ? ' seleccionado' : ''"
+           th:href="@{/usuarios}" sec:authorize="hasRole('ADMINISTRADOR')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2zM17 11a3 3 0 1 0 0-6M18 15a4 4 0 0 1 3 4v1"/></svg>
+            <span>Usuarios y roles</span>
+        </a>
+
+        <p class="titulo-navegacion">OPERACIONES</p>
+        <a class="opcion-menu" th:attr="aria-current=${seccion == 'inventario' ? 'location' : null}"
+           th:classappend="${seccion == 'inventario'} ? ' seleccionado' : ''"
+           th:href="@{/inventario}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM7 7V4h10v3M7 12h10M7 16h6"/></svg><span>Inventario</span>
+        </a>
+        <a class="opcion-menu" th:attr="aria-current=${seccion == 'pedidos' ? 'location' : null}"
+           th:classappend="${seccion == 'pedidos'} ? ' seleccionado' : ''"
+           th:href="@{/pedidos}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN','VENTAS')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h11l3-9H6M9 20h.01M17 20h.01"/></svg><span>Pedidos</span>
+        </a>
+        <a class="opcion-menu" th:attr="aria-current=${seccion == 'clientes' ? 'page' : null}"
+           th:classappend="${seccion == 'clientes'} ? ' seleccionado' : ''"
+           th:href="@{/clientes}" sec:authorize="hasAnyRole('ADMINISTRADOR','VENTAS')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2zM17 8h4M19 6v4"/></svg><span>Clientes</span>
+        </a>
+        <a class="opcion-menu" th:attr="aria-current=${seccion == 'proveedores' ? 'page' : null}"
+           th:classappend="${seccion == 'proveedores'} ? ' seleccionado' : ''"
+           th:href="@{/proveedores}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V8l9-5 9 5v12zM7 20v-7h10v7M8 9h.01M12 9h.01M16 9h.01"/></svg><span>Proveedores</span>
+        </a>
+        <a class="opcion-menu" th:attr="aria-current=${seccion == 'incidencias' ? 'page' : null}"
+           th:classappend="${seccion == 'incidencias'} ? ' seleccionado' : ''"
+           th:href="@{/incidencias}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN','VENTAS')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4zM12 9v5M12 17h.01"/></svg><span>Incidencias</span>
+        </a>
+        <a class="opcion-menu" th:attr="aria-current=${seccion == 'reportes' ? 'page' : null}"
+           th:classappend="${seccion == 'reportes'} ? ' seleccionado' : ''"
+           th:href="@{/reportes}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN','GERENTE')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4"/></svg><span>Reportes y alertas</span>
+        </a>
+      </nav>
+
+      <div class="pie-lateral">
+        <div class="datos-usuario">
+            <span class="avatar-usuario" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2z"/></svg></span>
+            <span class="texto-usuario"><strong sec:authentication="name">Usuario</strong>
+                <small sec:authorize="hasRole('ADMINISTRADOR')">Administrador</small>
+                <small sec:authorize="hasRole('ALMACEN')">Almacén</small>
+                <small sec:authorize="hasRole('VENTAS')">Ventas</small>
+                <small sec:authorize="hasRole('GERENTE')">Gerente</small>
+            </span>
+        </div>
+        <form method="post" th:action="@{/logout}" class="formulario-salida">
+            <button type="submit" class="boton-salida">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"/></svg>
+                Cerrar sesión
+            </button>
+        </form>
+      </div>
+    </div>
+    <script type="module" th:src="@{/js/menu.js}"></script>
+</aside>
+
+<header th:fragment="cabecera(seccion, titulo, descripcion)" class="barra-superior-app">
+    <div class="titulo-pagina">
+        <p class="ruta-pagina">APTEKA <span>/</span> <span th:text="${seccion}">Sección</span></p>
+        <h1 th:text="${titulo}">Título</h1>
+        <p th:text="${descripcion}">Descripción</p>
+    </div>
+    <a class="enlace-cuenta" th:href="@{/inicio}">
+        <span class="punto-sesion"></span><span>Sesión activa</span>
+    </a>
+</header>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${vista == 'despachos' ? 'Despachos · APTEKA' : 'Pedidos · APTEKA'}">Pedidos · APTEKA</title>
+    <link rel="stylesheet" href="/estilos/apteka.css" th:href="@{/estilos/apteka.css}">
+</head>
+<body class="fondo-aplicacion">
+<div class="aplicacion">
+    <aside th:replace="~{fragments/navegacion :: menuLateral('pedidos')}"></aside>
+    <div class="area-trabajo">
+        <header th:replace="~{fragments/navegacion :: cabecera('Pedidos', ${vista == 'despachos' ? 'Preparación y despacho' : 'Pedidos de clientes'}, 'Registra pedidos y controla su atención')}"></header>
+        <main class="contenido-pagina">
+            <div class="aviso aviso-error" role="alert" th:if="${error}" th:text="${error}"></div>
+            <div class="aviso aviso-exito" role="status" th:if="${mensaje}" th:text="${mensaje}"></div>
+            <nav class="pestanas-modulo" aria-label="Secciones de pedidos">
+                <a th:href="@{/pedidos}" th:classappend="${vista == 'pedidos'} ? 'activa'" th:attr="aria-current=${vista == 'pedidos' ? 'page' : null}">Pedidos de clientes</a>
+                <a th:href="@{/pedidos(vista='despachos')}" th:classappend="${vista == 'despachos'} ? 'activa'" th:attr="aria-current=${vista == 'despachos' ? 'page' : null}">Despachos</a>
+            </nav>
+
+            <section class="panel-operativo panel-registro" th:if="${vista == 'pedidos'}" sec:authorize="hasAnyRole('ADMINISTRADOR','VENTAS')">
+                <div class="encabezado-seccion"><div><h2>Registrar pedido</h2><p>El sistema comprueba la existencia vigente antes de guardarlo.</p></div></div>
+                <form class="formulario formulario-pedido" method="post" th:action="@{/pedidos/guardar}" th:object="${pedidoFormulario}">
+                    <label class="ancho-completo">Cliente<select th:field="*{clienteId}" required><option value="">Selecciona un cliente institucional</option><option th:each="cliente : ${clientes}" th:value="${cliente.id}" th:text="${cliente.razonSocial + ' · RUC ' + cliente.ruc}"></option></select></label>
+                    <div class="encabezado-detalles ancho-completo"><div><strong>Productos solicitados</strong><span>Disponible = stock vigente de todos los lotes.</span></div><button class="boton-secundario" type="button" id="agregar-detalle">Agregar producto</button></div>
+                    <div class="lista-detalles ancho-completo" id="lista-detalles">
+                        <div class="fila-detalle-pedido" th:each="detalle, estado : *{detalles}" data-detalle>
+                            <label>Producto<select th:field="*{detalles[__${estado.index}__].productoId}" required><option value="">Selecciona un producto</option><option th:each="producto : ${productos}" th:if="${producto.precio != null}" th:value="${producto.id}" th:text="${producto.codigo + ' · ' + producto.nombre + ' · Stock: ' + disponibilidad.get(producto.id) + ' · S/ ' + producto.precio}"></option></select></label>
+                            <label>Cantidad<input th:field="*{detalles[__${estado.index}__].cantidad}" type="number" min="1" step="1" required></label>
+                            <button class="boton-texto peligro quitar-detalle" type="button" aria-label="Quitar producto">Quitar</button>
+                        </div>
+                    </div>
+                    <label class="ancho-completo">Observación<input th:field="*{observacion}" maxlength="300" placeholder="Referencia interna o indicaciones"></label>
+                    <div class="acciones-formulario"><button class="boton-principal" type="submit">Registrar pedido</button></div>
+                </form>
+            </section>
+
+            <section class="panel-operativo panel-tabla">
+                <div class="encabezado-seccion encabezado-tabla">
+                    <div><h2 th:text="${vista == 'despachos' ? 'Pedidos por atender' : 'Historial de pedidos'}">Historial de pedidos</h2><p>Los despachos descuentan primero los lotes próximos a vencer.</p></div>
+                    <span class="contador-registros" th:text="${#lists.size(pedidos)} + ' pedidos'">0 pedidos</span>
+                </div>
+                <div class="tabla-contenedor"><table>
+                    <thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Productos</th><th>Total</th><th>Estado</th><th sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')">Acciones</th></tr></thead>
+                    <tbody>
+                    <tr th:each="pedido : ${pedidos}">
+                        <td class="dato-numerico" th:text="${'#' + pedido.id}"></td>
+                        <td class="dato-numerico" th:text="${#temporals.format(pedido.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${pedido.cliente}"></td>
+                        <td class="detalle-tabla" th:text="${pedido.detalle}"></td>
+                        <td class="dato-numerico" th:text="${'S/ ' + pedido.total}"></td>
+                        <td><span class="estado-modulo" th:classappend="${pedido.estado == 'DESPACHADO' ? ' estado-disponible' : (pedido.estado == 'CANCELADO' ? ' estado-inactivo' : ' estado-pendiente')}" th:text="${pedido.estado}"></span></td>
+                        <td sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')"><div class="acciones-tabla">
+                            <form th:if="${pedido.estado == 'PENDIENTE'}" method="post" th:action="@{/pedidos/{id}/preparar(id=${pedido.id},vista=${vista})}">
+                                <button class="boton-texto" type="submit">Preparar</button>
+                            </form>
+                            <form th:if="${pedido.estado == 'PREPARADO'}" method="post" th:action="@{/pedidos/{id}/despachar(id=${pedido.id},vista=${vista})}">
+                                <button class="boton-texto boton-destacado" type="submit">Despachar</button>
+                            </form>
+                            <form th:if="${pedido.estado == 'PENDIENTE' or pedido.estado == 'PREPARADO'}" method="post" th:action="@{/pedidos/{id}/cancelar(id=${pedido.id},vista=${vista})}">
+                                <button class="boton-texto peligro" type="submit">Cancelar</button>
+                            </form>
+                            <span th:if="${pedido.estado == 'DESPACHADO' or pedido.estado == 'CANCELADO'}" class="texto-inactivo">Sin acciones</span>
+                        </div></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pedidos)}"><td colspan="7" class="estado-vacio">
+                        <strong th:text="${vista == 'despachos' ? 'No hay pedidos por despachar' : 'Aún no hay pedidos'}"></strong>
+                    </td></tr>
+                    </tbody>
+                </table></div>
+            </section>
+            <footer class="pie-pagina">APTEKA PERÚ S.A.C. <span>·</span> Gestión de pedidos</footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

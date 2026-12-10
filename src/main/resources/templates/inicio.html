@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel principal · APTEKA</title>
+    <link rel="stylesheet" href="/estilos/apteka.css" th:href="@{/estilos/apteka.css}">
+</head>
+<body class="fondo-aplicacion">
+<div class="aplicacion">
+    <aside th:replace="~{fragments/navegacion :: menuLateral('inicio')}"></aside>
+    <div class="area-trabajo">
+        <header th:replace="~{fragments/navegacion :: cabecera('Inicio', 'Panel principal', 'Vista general de APTEKA')}"></header>
+        <main class="contenido-pagina">
+            <section class="bienvenida-panel">
+                <div class="bienvenida-texto">
+                    <p class="saludo">Hola, <strong th:text="${nombreUsuario}">usuario</strong></p>
+                    <h2>Tu farmacia, bajo control.</h2>
+                    <p>Controla existencias, lotes, pedidos, despachos y alertas desde un solo lugar.</p>
+                </div>
+                <a class="boton-principal" th:href="@{/productos}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v14H4zM8 7V4h8v3M8 12h8M8 16h5"/></svg>
+                    Ir al catálogo
+                </a>
+            </section>
+
+            <section class="seccion-operativa">
+                <div class="encabezado-seccion">
+                    <div><h2>Accesos disponibles</h2><p>Funciones habilitadas para tu cuenta.</p></div>
+                </div>
+                <div class="lista-accesos">
+                    <a class="fila-acceso" th:href="@{/inventario}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')">
+                        <span class="icono-fila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM7 7V4h10v3M7 12h10M7 16h6"/></svg></span>
+                        <span class="detalle-fila"><strong>Inventario por lotes</strong><small>Consulta existencias, fechas de vencimiento y stock vigente.</small></span><span class="estado-modulo estado-disponible">Disponible</span><svg class="flecha-fila" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                    <a class="fila-acceso" th:href="@{/pedidos}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN','VENTAS')">
+                        <span class="icono-fila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h11l3-9H6M9 20h.01M17 20h.01"/></svg></span>
+                        <span class="detalle-fila"><strong>Pedidos y despachos</strong><small>Registra pedidos y controla su preparación y salida.</small></span><span class="estado-modulo estado-disponible">Disponible</span><svg class="flecha-fila" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                    <a class="fila-acceso" th:href="@{/reportes}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN','GERENTE')">
+                        <span class="icono-fila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4"/></svg></span>
+                        <span class="detalle-fila"><strong>Reportes y alertas</strong><small>Revisa faltantes, vencimientos y movimientos.</small></span><span class="estado-modulo estado-disponible">Disponible</span><svg class="flecha-fila" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                    <a class="fila-acceso" th:href="@{/productos}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')">
+                        <span class="icono-fila">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v14H4zM8 7V4h8v3M8 12h8M8 16h5"/></svg>
+                        </span>
+                        <span class="detalle-fila"><strong>Catálogo de productos</strong><small>Registrar, revisar y desactivar productos.</small></span>
+                        <span class="estado-modulo estado-disponible">Disponible</span>
+                        <svg class="flecha-fila" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                    <a class="fila-acceso" th:href="@{/usuarios}" sec:authorize="hasRole('ADMINISTRADOR')">
+                        <span class="icono-fila">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2zM17 11a3 3 0 1 0 0-6M18 15a4 4 0 0 1 3 4v1"/></svg>
+                        </span>
+                        <span class="detalle-fila"><strong>Usuarios y roles</strong><small>Administrar las cuentas y sus permisos.</small></span>
+                        <span class="estado-modulo estado-disponible">Disponible</span>
+                        <svg class="flecha-fila" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                </div>
+            </section>
+
+            <section class="lineas-producto" aria-labelledby="titulo-lineas">
+                <div class="encabezado-seccion"><div><h2 id="titulo-lineas">Líneas de productos APTEKA</h2><p>Referencias del catálogo publicado en la web corporativa.</p></div></div>
+                <ul class="lista-lineas-producto">
+                    <li><span class="punto-linea"></span>Línea Flexi‑T</li>
+                    <li><span class="punto-linea"></span>Línea Andalan</li>
+                    <li><span class="punto-linea"></span>Línea IPAS</li>
+                    <li><span class="punto-linea"></span>Modelos uterinos</li>
+                    <li><span class="punto-linea"></span>Instrumental médico</li>
+                </ul>
+            </section>
+
+            <section class="rejilla-indicadores">
+                <article class="tarjeta-indicador"><span>Productos activos</span><strong th:text="${resumen.productos}">0</strong><small>En el catálogo</small></article>
+                <article class="tarjeta-indicador"><span>Lotes vigentes</span><strong th:text="${resumen.lotes}">0</strong><small>Con stock y sin vencer</small></article>
+                <article class="tarjeta-indicador"><span>Pedidos por atender</span><strong th:text="${resumen.pedidosPendientes}">0</strong><small>Pendientes o preparados</small></article>
+                <article class="tarjeta-indicador"><span>Alertas de stock</span><strong th:text="${#lists.size(productosBajoStock)}">0</strong><small>Productos bajo mínimo</small></article>
+            </section>
+            <footer class="pie-pagina">APTEKA PERÚ S.A.C. <span>·</span> Sistema de gestión de farmacia</footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

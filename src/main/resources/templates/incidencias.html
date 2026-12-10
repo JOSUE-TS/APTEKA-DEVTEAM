@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Devoluciones e incidencias · APTEKA</title>
+    <link rel="stylesheet" href="/estilos/apteka.css" th:href="@{/estilos/apteka.css}">
+</head>
+<body class="fondo-aplicacion">
+<div class="aplicacion">
+    <aside th:replace="~{fragments/navegacion :: menuLateral('incidencias')}"></aside>
+    <div class="area-trabajo">
+        <header th:replace="~{fragments/navegacion :: cabecera('Incidencias', 'Devoluciones e incidencias', 'Registra novedades y revisa su resolución')}"></header>
+        <main class="contenido-pagina">
+            <div class="aviso aviso-error" role="alert" th:if="${error}" th:text="${error}"></div>
+            <div class="aviso aviso-exito" role="status" th:if="${mensaje}" th:text="${mensaje}"></div>
+            <section class="panel-operativo panel-registro">
+                <div class="encabezado-seccion"><div><h2>Registrar devolución o incidencia</h2><p>Las devoluciones aceptadas se reincorporan al lote con su movimiento de trazabilidad.</p></div></div>
+                <form class="formulario" method="post" th:action="@{/incidencias/registrar}" th:object="${incidenciaFormulario}">
+                    <label>Tipo<select th:field="*{tipo}" id="tipo-incidencia" required><option value="">Selecciona un tipo</option><option value="DEVOLUCION">Devolución</option><option value="INCIDENCIA">Incidencia de producto</option></select></label>
+                    <label>Lote relacionado<select th:field="*{loteId}" required><option value="">Selecciona un lote</option><option th:each="lote : ${lotes}" th:value="${lote.id}" th:text="${lote.productoNombre + ' · Lote ' + lote.codigoLote + ' · venc. ' + #temporals.format(lote.fechaVencimiento, 'dd/MM/yyyy')}"></option></select></label>
+                    <label id="campo-pedido">Pedido despachado<select th:field="*{pedidoId}" id="pedido-incidencia"><option value="">Selecciona un pedido</option><option th:each="pedido : ${pedidos}" th:value="${pedido.id}" th:text="${'#' + pedido.id + ' · ' + pedido.cliente + ' · ' + #temporals.format(pedido.fechaRegistro, 'dd/MM/yyyy')}"></option></select></label>
+                    <label>Cantidad<input th:field="*{cantidad}" type="number" min="1" step="1" required></label>
+                    <label class="ancho-completo">Descripción<textarea th:field="*{descripcion}" rows="2" maxlength="500" placeholder="Describe el motivo y los detalles observados" required></textarea></label>
+                    <div class="acciones-formulario"><button class="boton-principal" type="submit">Registrar para revisión</button></div>
+                </form>
+            </section>
+
+            <section class="panel-operativo panel-tabla">
+                <div class="encabezado-seccion encabezado-tabla"><div><h2>Registros y resolución</h2><p>El personal autorizado puede aceptar o rechazar registros pendientes.</p></div><span class="contador-registros" th:text="${#lists.size(incidencias)} + ' registros'">0 registros</span></div>
+                <div class="tabla-contenedor"><table>
+                    <thead><tr><th>Fecha</th><th>Tipo</th><th>Producto / lote</th><th>Pedido</th><th>Cantidad</th><th>Descripción</th><th>Estado</th><th>Resolución</th></tr></thead>
+                    <tbody>
+                    <tr th:each="incidencia : ${incidencias}">
+                        <td class="dato-numerico" th:text="${#temporals.format(incidencia.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${incidencia.tipo == 'DEVOLUCION' ? 'Devolución' : 'Incidencia'}"></td>
+                        <td><strong class="nombre-producto" th:text="${incidencia.producto}"></strong><span class="marca-producto" th:text="${incidencia.codigoLote}"></span></td>
+                        <td th:text="${incidencia.pedidoId != null ? '#' + incidencia.pedidoId : '—'}"></td>
+                        <td class="dato-numerico" th:text="${incidencia.cantidad}"></td>
+                        <td class="detalle-tabla" th:text="${incidencia.descripcion}"></td>
+                        <td><span class="estado-modulo" th:classappend="${incidencia.estado == 'ACEPTADA' ? ' estado-disponible' : (incidencia.estado == 'RECHAZADA' ? ' estado-inactivo' : ' estado-pendiente')}" th:text="${incidencia.estado}"></span></td>
+                        <td><div class="acciones-tabla" th:if="${incidencia.estado == 'REGISTRADA'}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')">
+                            <form method="post" th:action="@{/incidencias/{id}/resolver(id=${incidencia.id})}"><input type="hidden" name="aceptar" value="true"><button class="boton-texto boton-destacado" type="submit">Aceptar</button></form>
+                            <form method="post" th:action="@{/incidencias/{id}/resolver(id=${incidencia.id})}"><input type="hidden" name="aceptar" value="false"><button class="boton-texto peligro" type="submit">Rechazar</button></form>
+                        </div><span th:if="${incidencia.estado != 'REGISTRADA'}" class="texto-inactivo">Resuelto</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(incidencias)}"><td colspan="8" class="estado-vacio"><strong>No hay devoluciones ni incidencias</strong><span>Los nuevos registros aparecerán aquí para su seguimiento.</span></td></tr>
+                    </tbody>
+                </table></div>
+            </section>
+            <footer class="pie-pagina">APTEKA PERÚ S.A.C. <span>·</span> Devoluciones e incidencias</footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>
