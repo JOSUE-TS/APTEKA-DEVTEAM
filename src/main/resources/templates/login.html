@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión · APTEKA</title>
+    <link rel="stylesheet" href="/estilos/apteka.css" th:href="@{/estilos/apteka.css}">
+</head>
+<body class="fondo-login">
+<main class="login-shell">
+    <section class="login-identidad" aria-label="Información de APTEKA">
+        <div class="login-logo">
+            <img class="logo-login" th:src="@{/imagenes/logo.png}" alt="APTEKA Perú">
+        </div>
+        <div class="login-intro">
+            <h1>Gestión clara para el trabajo diario.</h1>
+            <p>Ingresa al espacio de trabajo de APTEKA PERÚ S.A.C. con la cuenta asignada a tu rol.</p>
+            <ul class="login-lista">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Acceso según el rol de cada usuario</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Catálogo centralizado de productos</li>
+            </ul>
+        </div>
+        <small class="login-pie">APTEKA PERÚ S.A.C. · Sistema interno</small>
+    </section>
+
+    <section class="login-panel" aria-labelledby="titulo-login">
+        <h2 id="titulo-login">Iniciar sesión</h2>
+        <p class="login-descripcion">Ingresa tus credenciales para continuar.</p>
+
+        <div class="aviso aviso-error" role="alert" th:if="${param.error}">
+            No se pudo iniciar sesión. Verifica el usuario y la contraseña, o consulta al administrador.
+        </div>
+        <div class="aviso aviso-exito" role="status" th:if="${param.salio}">
+            La sesión se cerró correctamente.
+        </div>
+
+        <form method="post" th:action="@{/login}" class="login-formulario">
+            <label for="nombreUsuario">Usuario</label>
+            <input id="nombreUsuario" name="nombreUsuario" type="text" autocomplete="username"
+                   maxlength="50" placeholder="Tu nombre de usuario" required autofocus>
+            <label for="clave">Contraseña</label>
+            <input id="clave" name="clave" type="password" autocomplete="current-password"
+                   maxlength="64" placeholder="Tu contraseña" required>
+            <button class="boton-principal" type="submit">Ingresar al sistema</button>
+        </form>
+        <p class="login-ayuda">¿No tienes acceso? Solicita una cuenta al administrador del sistema.</p>
+    </section>
+</main>
+</body>
+</html>

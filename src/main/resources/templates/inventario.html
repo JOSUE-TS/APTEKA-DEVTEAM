@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${modo == 'entradas' ? 'Entradas y lotes · APTEKA' : 'Inventario · APTEKA'}">Inventario · APTEKA</title>
+    <link rel="stylesheet" href="/estilos/apteka.css" th:href="@{/estilos/apteka.css}">
+</head>
+<body class="fondo-aplicacion">
+<div class="aplicacion">
+    <aside th:replace="~{fragments/navegacion :: menuLateral('inventario')}"></aside>
+    <div class="area-trabajo">
+        <header th:replace="~{fragments/navegacion :: cabecera('Inventario', ${modo == 'entradas' ? 'Entradas y lotes' : 'Inventario por lotes'}, 'Consulta existencias, proveedores y vencimientos por lote')}"></header>
+        <main class="contenido-pagina">
+            <div class="aviso aviso-error" role="alert" th:if="${error}" th:text="${error}"></div>
+            <div class="aviso aviso-exito" role="status" th:if="${mensaje}" th:text="${mensaje}"></div>
+
+            <nav class="pestanas-modulo" aria-label="Secciones del inventario">
+                <a th:href="@{/inventario}" th:classappend="${modo == 'inventario'} ? 'activa'" th:attr="aria-current=${modo == 'inventario' ? 'page' : null}">Existencias</a>
+                <a th:href="@{/inventario/entradas}" th:classappend="${modo == 'entradas'} ? 'activa'" th:attr="aria-current=${modo == 'entradas' ? 'page' : null}">Entradas y lotes</a>
+            </nav>
+
+            <section class="panel-operativo panel-registro" th:if="${modo == 'entradas'}">
+                <div class="encabezado-seccion"><div><h2>Entrada de productos y lotes</h2><p>Cada entrada crea un movimiento y actualiza el stock del lote.</p></div></div>
+                <form class="formulario formulario-entrada" method="post" th:action="@{/inventario/entradas/registrar}" th:object="${loteEntrada}">
+                    <label>Producto<select th:field="*{productoId}" required><option value="">Selecciona un producto</option><option th:each="producto : ${productos}" th:value="${producto.id}" th:text="${producto.codigo + ' · ' + producto.nombre}"></option></select></label>
+                    <label>Proveedor<select th:field="*{proveedorId}" required><option value="">Selecciona un proveedor</option><option th:each="proveedor : ${proveedores}" th:value="${proveedor.id}" th:text="${proveedor.razonSocial}"></option></select></label>
+                    <label>Código de lote<input th:field="*{codigoLote}" maxlength="60" placeholder="Código impreso en el envase" required></label>
+                    <label>Fecha de vencimiento<input th:field="*{fechaVencimiento}" type="date" th:attr="min=${fechaHoy}" required></label>
+                    <label>Cantidad recibida<input th:field="*{cantidad}" type="number" min="1" step="1" required></label>
+                    <label>Observación<input th:field="*{observacion}" maxlength="300" placeholder="Documento o referencia de recepción"></label>
+                    <div class="acciones-formulario"><button class="boton-principal" type="submit">Registrar entrada</button></div>
+                </form>
+                <p class="nota-formulario">Los productos vencidos o con vencimiento anterior a hoy no se consideran disponibles para pedidos.</p>
+            </section>
+
+            <section class="panel-operativo panel-tabla">
+                <div class="encabezado-seccion encabezado-tabla">
+                    <div><h2>Lotes registrados</h2><p>El stock se controla por producto, lote y fecha de vencimiento.</p></div>
+                    <span class="contador-registros" th:text="${#lists.size(lotes)} + ' lotes'">0 lotes</span>
+                </div>
+                <div class="tabla-contenedor"><table>
+                    <thead><tr><th>Producto</th><th>Lote</th><th>Proveedor</th><th>Vencimiento</th><th>Ingreso</th><th>Stock actual</th><th>Estado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="lote : ${lotes}">
+                        <td><strong class="nombre-producto" th:text="${lote.productoNombre}"></strong><span class="marca-producto" th:text="${lote.productoCodigo}"></span></td>
+                        <td th:text="${lote.codigoLote}"></td>
+                        <td th:text="${lote.proveedorNombre}"></td>
+                        <td class="dato-numerico" th:text="${#temporals.format(lote.fechaVencimiento, 'dd/MM/yyyy')}"></td>
+                        <td class="dato-numerico" th:text="${lote.cantidadIngresada}"></td>
+                        <td class="dato-numerico" th:text="${lote.stockActual}"></td>
+                        <td>
+                            <span th:if="${lote.vencido}" class="estado-modulo estado-inactivo">Vencido</span>
+                            <span th:if="${!lote.vencido and lote.stockActual == 0}" class="estado-modulo estado-inactivo">Agotado</span>
+                            <span th:if="${!lote.vencido and lote.stockActual > 0}" class="estado-modulo estado-disponible">Vigente</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(lotes)}"><td colspan="7" class="estado-vacio"><strong>No hay lotes registrados</strong><span>Registra una entrada para comenzar a controlar el inventario.</span></td></tr>
+                    </tbody>
+                </table></div>
+            </section>
+            <footer class="pie-pagina">APTEKA PERÚ S.A.C. <span>·</span> Inventario por lotes</footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

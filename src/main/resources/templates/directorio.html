@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${tipo.plural + ' · APTEKA'}">Directorio · APTEKA</title>
+    <link rel="stylesheet" href="/estilos/apteka.css" th:href="@{/estilos/apteka.css}">
+</head>
+<body class="fondo-aplicacion">
+<div class="aplicacion">
+    <aside th:replace="~{fragments/navegacion :: menuLateral(${ruta})}"></aside>
+    <div class="area-trabajo">
+        <header th:replace="~{fragments/navegacion :: cabecera(${tipo.plural}, ${tipo.plural}, 'Administra las instituciones relacionadas con APTEKA')}"></header>
+        <main class="contenido-pagina">
+            <div class="aviso aviso-error" role="alert" th:if="${error}" th:text="${error}"></div>
+            <div class="aviso aviso-exito" role="status" th:if="${mensaje}" th:text="${mensaje}"></div>
+            <section class="panel-operativo panel-registro">
+                <div class="encabezado-seccion"><div><h2 th:text="${(entidad.id == null ? 'Registrar ' : 'Editar ') + #strings.toLowerCase(tipo.nombre)}">Registrar entidad</h2><p>Los RUC deben contener 11 dígitos y ser únicos.</p></div></div>
+                <form class="formulario" method="post" th:action="${entidad.id == null} ? @{/{ruta}/guardar(ruta=${ruta})} : @{/{ruta}/{id}/editar(ruta=${ruta},id=${entidad.id})}" th:object="${entidad}">
+                    <label>RUC<input th:field="*{ruc}" inputmode="numeric" maxlength="11" placeholder="20123456789" required></label>
+                    <label>Razón social<input th:field="*{razonSocial}" maxlength="150" placeholder="Nombre legal de la institución" required></label>
+                    <label>Persona de contacto<input th:field="*{contacto}" maxlength="120" placeholder="Contacto principal"></label>
+                    <label>Teléfono<input th:field="*{telefono}" inputmode="tel" maxlength="20" placeholder="01 555 0000"></label>
+                    <label>Correo<input th:field="*{correo}" type="email" maxlength="120" placeholder="contacto@empresa.pe"></label>
+                    <label>Dirección<input th:field="*{direccion}" maxlength="220" placeholder="Dirección fiscal"></label>
+                    <div class="acciones-formulario"><button class="boton-principal" type="submit" th:text="${entidad.id == null ? 'Guardar registro' : 'Guardar cambios'}">Guardar</button><a th:if="${entidad.id != null}" class="boton-secundario" th:href="@{/{ruta}(ruta=${ruta})}">Cancelar edición</a></div>
+                </form>
+            </section>
+            <section class="panel-operativo panel-tabla">
+                <div class="encabezado-seccion encabezado-tabla">
+                    <div><h2 th:text="${tipo.plural + ' registrados'}">Registros</h2><p>La desactivación conserva la información histórica.</p></div>
+                    <span class="contador-registros" th:text="${#lists.size(entidades)} + ' registros'">0 registros</span>
+                </div>
+                <div class="tabla-contenedor"><table>
+                    <thead><tr><th>RUC</th><th>Razón social</th><th>Contacto</th><th>Teléfono y correo</th><th>Estado</th><th>Acción</th></tr></thead>
+                    <tbody>
+                    <tr th:each="registro : ${entidades}">
+                        <td class="dato-numerico" th:text="${registro.ruc}"></td>
+                        <td><strong class="nombre-producto" th:text="${registro.razonSocial}"></strong><span class="marca-producto" th:text="${registro.direccion}"></span></td>
+                        <td th:text="${registro.contacto != null ? registro.contacto : '—'}"></td>
+                        <td><span class="nombre-producto" th:text="${registro.telefono != null ? registro.telefono : '—'}"></span><span class="marca-producto" th:text="${registro.correo != null ? registro.correo : ''}"></span></td>
+                        <td><span class="estado-modulo" th:classappend="${registro.activo ? ' estado-disponible' : ' estado-inactivo'}" th:text="${registro.activo ? 'Activo' : 'Inactivo'}"></span></td>
+                        <td><a th:if="${registro.activo}" class="boton-secundario" th:href="@{/{ruta}/{id}/editar(ruta=${ruta},id=${registro.id})}" th:attr="aria-label=${'Editar ' + registro.razonSocial}">Editar</a><form th:if="${registro.activo}" method="post" th:action="@{/{ruta}/{id}/desactivar(ruta=${ruta},id=${registro.id})}">
+                            <button class="boton-texto peligro" type="submit" th:attr="aria-label=${'Desactivar ' + registro.razonSocial}">Desactivar</button>
+                        </form><span th:unless="${registro.activo}" class="texto-inactivo">Sin uso</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(entidades)}"><td colspan="6" class="estado-vacio"><strong>Aún no hay registros</strong><span>Agrega el primer registro con el formulario superior.</span></td></tr>
+                    </tbody>
+                </table></div>
+            </section>
+            <footer class="pie-pagina">APTEKA PERÚ S.A.C. <span>·</span> <span th:text="${tipo.plural}">Directorio</span></footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

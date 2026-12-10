@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reportes y alertas · APTEKA</title>
+    <link rel="stylesheet" href="/estilos/apteka.css" th:href="@{/estilos/apteka.css}">
+</head>
+<body class="fondo-aplicacion">
+<div class="aplicacion">
+    <aside th:replace="~{fragments/navegacion :: menuLateral('reportes')}"></aside>
+    <div class="area-trabajo">
+        <header th:replace="~{fragments/navegacion :: cabecera('Reportes', 'Reportes y alertas', 'Consulta existencias, vencimientos y movimientos registrados')}"></header>
+        <main class="contenido-pagina">
+            <section class="panel-operativo panel-registro" aria-label="Descargas de Excel">
+                <div class="encabezado-seccion"><div><h2>Descargar reportes en Excel</h2><p>Inventario completo por lote o los últimos 5000 movimientos registrados.</p></div></div>
+                <div class="grupo-acciones">
+                    <a class="boton-secundario" th:href="@{/reportes/inventario.xlsx}" download>Descargar inventario</a>
+                    <a class="boton-secundario" th:href="@{/reportes/movimientos.xlsx}" download>Descargar movimientos</a>
+                </div>
+            </section>
+            <div class="rejilla-indicadores">
+                <article class="tarjeta-indicador"><span>Productos activos</span><strong th:text="${resumen.productos}">0</strong><small>En el catálogo</small></article>
+                <article class="tarjeta-indicador"><span>Lotes vigentes</span><strong th:text="${resumen.lotes}">0</strong><small>Con stock y sin vencer</small></article>
+                <article class="tarjeta-indicador"><span>Pedidos por atender</span><strong th:text="${resumen.pedidosPendientes}">0</strong><small>Pendientes o preparados</small></article>
+                <article class="tarjeta-indicador"><span>Registros por revisar</span><strong th:text="${resumen.incidenciasPendientes}">0</strong><small>Devoluciones e incidencias</small></article>
+            </div>
+
+            <section class="panel-operativo panel-tabla">
+                <div class="encabezado-seccion encabezado-tabla">
+                    <div><h2>Productos por debajo del stock mínimo</h2><p>Se calcula con lotes vigentes; las unidades vencidas no cuentan como disponibles.</p></div>
+                    <span class="contador-registros" th:text="${#lists.size(productosBajoStock)} + ' alertas'">0 alertas</span>
+                </div>
+                <div class="tabla-contenedor"><table>
+                    <thead><tr><th>Código</th><th>Producto</th><th>Stock disponible</th><th>Stock mínimo</th><th>Acción</th></tr></thead>
+                    <tbody>
+                    <tr th:each="alerta : ${productosBajoStock}">
+                        <td><span class="codigo-producto" th:text="${alerta.codigo}"></span></td>
+                        <td><strong class="nombre-producto" th:text="${alerta.producto}"></strong></td>
+                        <td class="dato-numerico"><span class="estado-modulo estado-alerta" th:text="${alerta.stockDisponible}"></span></td>
+                        <td class="dato-numerico" th:text="${alerta.stockMinimo}"></td>
+                        <td><a class="boton-texto enlace-accion" th:href="@{/inventario/entradas}" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')">Registrar entrada</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(productosBajoStock)}"><td colspan="5" class="estado-vacio"><strong>Sin alertas de stock</strong><span>Los productos activos alcanzan su stock mínimo.</span></td></tr>
+                    </tbody>
+                </table></div>
+            </section>
+
+            <section class="panel-operativo panel-tabla">
+                <div class="encabezado-seccion encabezado-tabla">
+                    <div><h2>Lotes vencidos o próximos a vencer</h2><p>Ventana de consulta: próximos 90 días.</p></div>
+                    <span class="contador-registros" th:text="${#lists.size(lotesPorVencer)} + ' lotes'">0 lotes</span>
+                </div>
+                <div class="tabla-contenedor"><table>
+                    <thead><tr><th>Producto</th><th>Lote</th><th>Proveedor</th><th>Vencimiento</th><th>Stock</th><th>Estado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="lote : ${lotesPorVencer}">
+                        <td><strong class="nombre-producto" th:text="${lote.productoNombre}"></strong><span class="marca-producto" th:text="${lote.productoCodigo}"></span></td>
+                        <td th:text="${lote.codigoLote}"></td><td th:text="${lote.proveedorNombre}"></td>
+                        <td class="dato-numerico" th:text="${#temporals.format(lote.fechaVencimiento, 'dd/MM/yyyy')}"></td>
+                        <td class="dato-numerico" th:text="${lote.stockActual}"></td>
+                        <td><span class="estado-modulo estado-alerta" th:if="${lote.vencido}">Vencido</span><span class="estado-modulo estado-proximo" th:unless="${lote.vencido}">Por vencer</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(lotesPorVencer)}"><td colspan="6" class="estado-vacio"><strong>Sin lotes por vencer</strong><span>No hay lotes con stock dentro de la ventana de alerta.</span></td></tr>
+                    </tbody>
+                </table></div>
+            </section>
+
+            <section class="panel-operativo panel-tabla">
+                <div class="encabezado-seccion encabezado-tabla">
+                    <div><h2>Movimientos recientes</h2><p>Últimas 20 entradas, despachos y devoluciones.</p></div>
+                </div>
+                <div class="tabla-contenedor"><table>
+                    <thead><tr><th>Fecha</th><th>Movimiento</th><th>Producto / lote</th><th>Cantidad</th><th>Referencia</th><th>Usuario</th></tr></thead>
+                    <tbody>
+                    <tr th:each="movimiento : ${movimientos}">
+                        <td class="dato-numerico" th:text="${#dates.format(movimiento.fecha_registro, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td><span class="estado-modulo" th:classappend="${movimiento.tipo == 'ENTRADA' ? ' estado-disponible' : (movimiento.tipo == 'SALIDA' ? ' estado-inactivo' : ' estado-proximo')}" th:text="${movimiento.tipo}"></span></td>
+                        <td><strong class="nombre-producto" th:text="${movimiento.producto}"></strong><span class="marca-producto" th:text="${movimiento.codigo_lote}"></span></td>
+                        <td class="dato-numerico" th:text="${movimiento.cantidad}"></td><td th:text="${movimiento.referencia}"></td><td th:text="${movimiento.registrado_por}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(movimientos)}"><td colspan="6" class="estado-vacio"><strong>Aún no hay movimientos</strong><span>Las entradas, despachos y devoluciones aparecerán aquí.</span></td></tr>
+                    </tbody>
+                </table></div>
+            </section>
+            <footer class="pie-pagina">APTEKA PERÚ S.A.C. <span>·</span> Reportes operativos</footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

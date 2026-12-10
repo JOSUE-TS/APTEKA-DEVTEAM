@@ -3,6 +3,16 @@ package pe.apteka.acceso;
 import java.math.BigDecimal;
 
 public class ProductoDTO {
+    private String categoria = "Sin categoría";
+    private String tipoImagen;
+
+    public String getCategoria() { return categoria; }
+    public void setCategoria(String categoria) { this.categoria = categoria; }
+    public String getTipoImagen() { return tipoImagen; }
+    public void setTipoImagen(String tipoImagen) { this.tipoImagen = tipoImagen; }
+    private byte[] imagen;
+    public byte[] getImagen() { return imagen; }
+    public void setImagen(byte[] imagen) { this.imagen = imagen; }
     private Long id;
     private String codigo;
     private String nombre;
